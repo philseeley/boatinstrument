@@ -4,6 +4,7 @@
              the Page Name.
            Trusted CA Certificates can now be added if your SignalK server
              uses TLS with a locally signed certificate.
+           When Graphs wrap, e.g. TWD North, the line does not cross the graph.
   
            New Boxes:
              Charger Current, Voltage and Power Graph.

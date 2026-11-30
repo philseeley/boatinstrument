@@ -487,10 +487,10 @@ class _GraphPainter extends CustomPainter {
   final BuildContext _context;
   final GraphBox _widget;
   final int _minutes;
-  final int _step;
+  final int _displayStep;
   final List<GaugeRange> _ranges;
 
-  _GraphPainter(this._context, this._widget, this._minutes, this._step, this._ranges);
+  _GraphPainter(this._context, this._widget, this._minutes, this._displayStep, this._ranges);
 
   void _paintRText(Canvas canvas, TextPainter tp, Offset offset) {
     canvas.save();
@@ -548,8 +548,8 @@ class _GraphPainter extends CustomPainter {
     }
 
     // Scale display range to the step above and below.
-    maxDisplay += _step - (maxDisplay % _step);
-    minDisplay -= (minDisplay % _step);
+    maxDisplay += _displayStep - (maxDisplay % _displayStep);
+    minDisplay -= (minDisplay % _displayStep);
 
     Paint paint = Paint()
       ..strokeWidth = 0.0
@@ -558,7 +558,7 @@ class _GraphPainter extends CustomPainter {
 
     double hStep = h/(maxDisplay - minDisplay);
 
-    double steps = (maxDisplay - minDisplay) / _step;
+    double steps = (maxDisplay - minDisplay) / _displayStep;
     double lineStep = h / steps;
 
     if(_widget.vertical) {
@@ -594,7 +594,7 @@ class _GraphPainter extends CustomPainter {
     TextStyle style = theme.textTheme.bodyMedium!.copyWith(backgroundColor: theme.colorScheme.surface);
     try {
       for (int i = 0; i <= steps; ++i) {
-        int v = (minDisplay+(i*_step)).toInt();
+        int v = (minDisplay+(i*_displayStep)).toInt();
         String t = (v.abs() >= 1000) ? '${(v/1000).toStringAsFixed(1)}k' : v.toString();
         tp.text = TextSpan(
             text: t,
@@ -643,15 +643,19 @@ class _GraphPainter extends CustomPainter {
 
     bool first = true;
     Path p = Path();
-    double scale = w/values.length;
+    final scale = w/values.length;
+    final maxChange = (maxDisplay - minDisplay)*0.7;
+    double? lastValue;
     for(int i=0; i<values.length; ++i) {
       if(values[i] != null) {
-        if(first) {
+        final value = values[i]!;
+        if(first || (value - (lastValue??value)).abs() > maxChange) {
           first = false;
-          p.moveTo(i*scale, h-(hStep*(values[i]!-minDisplay)));
+          p.moveTo(i*scale, h-(hStep*(value-minDisplay)));
         } else {
-          p.lineTo(i*scale, h-(hStep*(values[i]!-minDisplay)));
+          p.lineTo(i*scale, h-(hStep*(value-minDisplay)));
         }
+        lastValue = value;
       }
     }
     canvas.drawPath(p, paint);
