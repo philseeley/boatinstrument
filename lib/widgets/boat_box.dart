@@ -265,7 +265,7 @@ class _RudderAngleSettingsState extends State<_RudderAngleSettingsWidget> {
         title: Slider(
           min: 20,
           max: 90,
-          divisions: 71,
+          divisions: 70,
           value: s.maxAngle.toDouble(),
           label: "${s.maxAngle.toInt()}",
           onChanged: (double value) {

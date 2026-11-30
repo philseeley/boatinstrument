@@ -176,7 +176,7 @@ class _SettingsState extends State<SettingsPage> {
         title: Slider(
           min: 0,
           max: 20,
-          divisions: 21,
+          divisions: 20,
           value: settings.valueSmoothing.toDouble(),
           label: "${settings.valueSmoothing.toInt()}",
           onChanged: (double value) {
