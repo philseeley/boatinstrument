@@ -142,7 +142,7 @@ class _Map extends StatelessWidget {
           if(_deviceLocationData != null && _deviceLocationData!.positionAccuracy != null) CircleMarker(point: _deviceLocationData!.position, radius: _deviceLocationData!.positionAccuracy!, useRadiusInMeter: true, borderColor: deviceLocationColor, color: Colors.transparent, borderStrokeWidth: 2),
         ]),
         PolylineLayer(polylines: [
-          if(_positions.isNotEmpty) Polyline(points: _positions, color: Colors.yellow),
+          if(_positions.isNotEmpty) Polyline(points: _positions, gradientColors: [Colors.pink, Colors.yellow], colorsStop: [0.7, 1.0]),
           if(_headingTrue != null) Polyline(color: _currentColor, strokeWidth: 2, points: [_position, ll.Distance().offset(_position, _maxRadius??_sampleRadius, rad2Deg(_headingTrue))]),
           if(_headingTrue != null && _windAngleApparent != null) Polyline(color: Colors.blue, strokeWidth: 2, points: [_position, ll.Distance().offset(_position, (_maxRadius??_sampleRadius)/2, rad2Deg(_headingTrue!+_windAngleApparent!))]),
           if(_anchorPosition == null && _headingTrue != null && _windAngleApparent != null && _desiredPosition != null) Polyline(color: Colors.blue, strokeWidth: 2, points: [_desiredPosition, ll.Distance().offset(_desiredPosition, _sampleRadius, rad2Deg(_headingTrue!+_windAngleApparent!))]),

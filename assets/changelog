@@ -12,7 +12,8 @@
 
            Box updates:
              Anchor Alarm allows you to set a Desired Location and can show
-               your devices position.
+               your devices position. The position track color graduates to highlight
+               the recent positions.
              Graphs - swap + and - actions to be consistent with expected behavior,
                i.e. + zooms in on data and - zooms out, like zooming a map.
              Battery State-of-Charge: now only shows whole values.
