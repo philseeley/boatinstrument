@@ -95,7 +95,6 @@ class _Map extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final bgColor = colorScheme.surface;
-    final secondaryColor = colorScheme.secondary;
     TextStyle s = Theme.of(context).textTheme.bodyMedium!;
     var tp = TextPainter(textDirection: TextDirection.ltr, maxLines: 1);
     var maxRadiusText = _controller.shortDistanceToDisplay((_newMaxRadius??_maxRadius??0)).round().toString();
@@ -148,7 +147,7 @@ class _Map extends StatelessWidget {
           if(_deviceLocationData != null && _deviceLocationData!.positionAccuracy != null) CircleMarker(point: _deviceLocationData!.position, radius: _deviceLocationData!.positionAccuracy!, useRadiusInMeter: true, borderColor: deviceLocationColor, color: Colors.transparent, borderStrokeWidth: 2),
         ]),
         PolylineLayer(polylines: [
-          if(trackSplit > 0) Polyline(points: _positions.sublist(0, trackSplit), strokeWidth: 2, color: secondaryColor),
+          if(trackSplit > 0 && trackSplit < _positions.length-1) Polyline(points: _positions.sublist(0, trackSplit+1), strokeWidth: 2, color: colorScheme.secondary),
           if(_positions.isNotEmpty) Polyline(points: _positions.sublist(trackSplit), strokeWidth: 2, color: Colors.yellow),
           if(_headingTrue != null) Polyline(color: _currentColor, strokeWidth: 2, points: [_position, ll.Distance().offset(_position, _maxRadius??_sampleRadius, rad2Deg(_headingTrue))]),
           if(_headingTrue != null && _windAngleApparent != null) Polyline(color: Colors.blue, strokeWidth: 2, points: [_position, ll.Distance().offset(_position, (_maxRadius??_sampleRadius)/2, rad2Deg(_headingTrue!+_windAngleApparent!))]),
