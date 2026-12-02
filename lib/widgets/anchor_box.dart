@@ -91,7 +91,10 @@ class _Map extends StatelessWidget {
   Widget build(BuildContext context) {
     double maxTextWidth = 0;
     double currentTextWidth = 0;
-    Color bgColor = Theme.of(context).colorScheme.surface;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final bgColor = colorScheme.surface;
+    final secondaryColor = colorScheme.secondary;
     TextStyle s = Theme.of(context).textTheme.bodyMedium!;
     var tp = TextPainter(textDirection: TextDirection.ltr, maxLines: 1);
     var maxRadiusText = _controller.shortDistanceToDisplay((_newMaxRadius??_maxRadius??0)).round().toString();
@@ -122,6 +125,8 @@ class _Map extends StatelessWidget {
       }
     }
 
+    final trackSplit = (_positions.length * 0.9).toInt();
+
     return FlutterMap(
       mapController: _mapController,
       options: MapOptions(
@@ -142,7 +147,8 @@ class _Map extends StatelessWidget {
           if(_deviceLocationData != null && _deviceLocationData!.positionAccuracy != null) CircleMarker(point: _deviceLocationData!.position, radius: _deviceLocationData!.positionAccuracy!, useRadiusInMeter: true, borderColor: deviceLocationColor, color: Colors.transparent, borderStrokeWidth: 2),
         ]),
         PolylineLayer(polylines: [
-          if(_positions.isNotEmpty) Polyline(points: _positions, gradientColors: [Colors.pink, Colors.yellow], colorsStop: [0.7, 1.0]),
+          if(trackSplit > 0) Polyline(points: _positions.sublist(0, trackSplit), strokeWidth: 2, color: secondaryColor),
+          if(_positions.isNotEmpty) Polyline(points: _positions.sublist(trackSplit), strokeWidth: 2, color: Colors.yellow),
           if(_headingTrue != null) Polyline(color: _currentColor, strokeWidth: 2, points: [_position, ll.Distance().offset(_position, _maxRadius??_sampleRadius, rad2Deg(_headingTrue))]),
           if(_headingTrue != null && _windAngleApparent != null) Polyline(color: Colors.blue, strokeWidth: 2, points: [_position, ll.Distance().offset(_position, (_maxRadius??_sampleRadius)/2, rad2Deg(_headingTrue!+_windAngleApparent!))]),
           if(_anchorPosition == null && _headingTrue != null && _windAngleApparent != null && _desiredPosition != null) Polyline(color: Colors.blue, strokeWidth: 2, points: [_desiredPosition, ll.Distance().offset(_desiredPosition, _sampleRadius, rad2Deg(_headingTrue!+_windAngleApparent!))]),
