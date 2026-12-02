@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as m;
 
@@ -218,6 +219,9 @@ class _AnchorState extends State<AnchorAlarmBox> {
   static double _zoom = 19;
   bool _showMap = false;
   _Map? _map;
+  bool _showServerTrack = false;
+  Timer? _serverTrackTimer;
+  final List<ll.LatLng> _serverTrack = [];
 
   @override
   void initState() {
@@ -251,6 +255,7 @@ class _AnchorState extends State<AnchorAlarmBox> {
   void dispose() {
     _toggleDevicePosition(on: false);
     _lockTimer?.cancel();
+    _serverTrackTimer?.cancel();
     super.dispose();
   }
 
@@ -283,6 +288,65 @@ class _AnchorState extends State<AnchorAlarmBox> {
     setState(() {
       _zoom = camera.zoom;
     });
+  }
+
+  void _getServerTrack () async {
+    if(widget.config.editMode) return;
+
+    try {
+      Uri uri = widget.config.controller.httpApiUri.replace(
+        path: '/plugins/anchoralarm/getTrack');
+
+      http.Response response = await widget.config.controller.httpGet(
+        uri,
+        headers: {
+          "Content-Type": "application/json",
+          "accept": "application/json"
+        }
+      );
+
+      if(response.statusCode == HttpStatus.ok) {
+        List<dynamic> data = json.decode(response.body);
+
+        _serverTrack.clear();
+
+        for(final d in data) {
+          final p = d['position'];
+          final pos = ll.LatLng(
+            (p['latitude'] as num).toDouble(),
+            (p['longitude'] as num).toDouble());
+          _serverTrack.add(pos);
+        }
+
+        setState(() {});
+
+        _setServerTrackTimer();
+      } else {
+        if(mounted) {
+          widget.config.controller.showMessage(context, response.reasonPhrase ?? '', error: true);
+        }
+      }
+    } catch (e) {
+      widget.config.controller.l.e('Error getting track from server', error: e);
+    }
+  }
+
+  void _toggleServerTrack () {
+    if(widget.config.editMode) return;
+
+    setState(() {
+      _showServerTrack = !_showServerTrack;
+      if(_showServerTrack) _getServerTrack();
+    });
+    _setServerTrackTimer();
+  }
+
+  void _setServerTrackTimer() {
+    _serverTrackTimer?.cancel();
+    _serverTrackTimer = null;
+    if(_showServerTrack) {
+      _serverTrackTimer = Timer(const Duration(minutes: 1), _getServerTrack);
+    }
   }
 
   @override
@@ -324,7 +388,7 @@ class _AnchorState extends State<AnchorAlarmBox> {
         raiseColor,
         _headingTrue,
         _windAngleApparent,
-        _positions,
+        _showServerTrack?_serverTrack:_positions,
         _deviceLocationData,
         boxSize
       );
@@ -350,6 +414,7 @@ class _AnchorState extends State<AnchorAlarmBox> {
         Positioned(bottom: pad, right: pad, child: Column(spacing: pad, children: [
             if(_deviceLocationAvailable??false) _button(_toggleDevicePosition, bg, iconData: _getDevicePosition?Icons.location_on:Icons.location_off),
             if(_settings.signalkChart.defined) _button(_toggleMap, bg, iconStack: Stack(children: [Icon(Icons.map), if(!_showMap) Icon(Icons.close)])),
+            _button(_toggleServerTrack, bg, iconStack: Stack(children: [Icon(Icons.route), if(!_showServerTrack) Icon(Icons.close)])),
             _button(() {_changeZoom(1);}, bg, iconData: Icons.add),
             _button(_resetZoom, bg, iconData: Icons.all_out),
             _button(() {_changeZoom(-1);}, bg, iconData: Icons.remove)
@@ -426,6 +491,7 @@ class _AnchorState extends State<AnchorAlarmBox> {
 
   void _setLockTimer() {
     _lockTimer?.cancel();
+    _lockTimer = null;
     if(_unlocked) {
       _lockTimer = Timer(const Duration(minutes: 2), () {
         _unlocked = false;
@@ -508,12 +574,12 @@ class _AnchorState extends State<AnchorAlarmBox> {
           path: '/plugins/anchoralarm/$path');
 
       http.Response response = await widget.config.controller.httpPost(
-          uri,
-          headers: {
-            "Content-Type": "application/json",
-            "accept": "application/json"
-          },
-          body: params
+        uri,
+        headers: {
+          "Content-Type": "application/json",
+          "accept": "application/json"
+        },
+        body: params
       );
 
       if(response.statusCode != HttpStatus.ok) {

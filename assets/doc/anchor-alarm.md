@@ -46,8 +46,11 @@ On Android and iOS, when returning to your boat in a crowded anchorage, especial
 
 **Note:** you must allow **Precise Location** permission to see your current location.
 
+The **signalk-anchoralarm-plugin** also records a track once a minute for up to 24 hours. This can be shown instead of the locally maintained track by toggling the ![server track](assets/icons/__THEME__/route.png) button.
+
 ![device position](assets/icons/__THEME__/location.png) Show/Hide your device's location and direction.
 ![show/hide map](assets/icons/__THEME__/map.png) Show/Hide the Chart/Map
+![server track](assets/icons/__THEME__/route.png) Show/Hide the Server Track
 ![zoom in](assets/icons/__THEME__/add.png) Zooms in
 ![reset](assets/icons/__THEME__/all_out.png) Resets the view around the anchor
 ![zoom out](assets/icons/__THEME__/remove.png) Zooms out
