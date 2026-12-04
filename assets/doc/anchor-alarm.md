@@ -40,11 +40,13 @@ Once set, you can unlock and drag the anchor to move it and resize the alarm rad
 
 ## Display
 
-[Charts/Maps](doc:charts.md) can be display if configured in your SignalK server.
+[Charts/Maps](doc:charts.md) can be displayed if configured in your SignalK server.
 
 On Android and iOS, when returning to your boat in a crowded anchorage, especially after dark, you can show your position and direction by toggling the ![device position](assets/icons/__THEME__/location.png) button. A circle indicating the reported location accuracy is shown and the heading accuracy is shown with two direction lines.
 
 **Note:** you must allow **Precise Location** permission to see your current location.
+
+To help highlight the recent track, the last 10% is coloured differently.
 
 The **signalk-anchoralarm-plugin** also records a track once a minute for up to 24 hours. This can be shown instead of the locally maintained track by toggling the ![server track](assets/icons/__THEME__/route.png) button.
 
