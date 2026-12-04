@@ -527,7 +527,7 @@ class _GraphPainter extends CustomPainter {
     );
 
     double minDisplay = _widget.zeroBase ? 0 : double.infinity;
-    double maxDisplay = 0;
+    double maxDisplay = double.negativeInfinity;
 
     int dp=data.length-1;
     for(int i=values.length-1; i>=0; --i) {
@@ -550,6 +550,26 @@ class _GraphPainter extends CustomPainter {
     // Scale display range to the step above and below.
     maxDisplay += _displayStep - (maxDisplay % _displayStep);
     minDisplay -= (minDisplay % _displayStep);
+
+    // If we want to wrap the value, e.g. TWD at 360, then check if the graph
+    // limits are greater than the wrap limit. If so, then move all the values
+    // below the first step, to above the wrap limit, e.g. for ~North in the TWD
+    // graph, the values below 90 will be displayed above 360.
+
+    if(_widget.wrap != null) {
+      final wrapDisplay = _widget.convert(_widget.wrap!);
+
+      if((maxDisplay - minDisplay) >= wrapDisplay) {
+        // This assumes that the values are not wildly swinging across more than
+        // 2 display steps.
+        minDisplay = maxDisplay - _displayStep*2;
+
+        for(var i=0; i<values.length; ++i) {
+          var v = values[i];
+          if((v != null) && v < _displayStep) values[i] = v + wrapDisplay;
+        }
+      }
+    }
 
     Paint paint = Paint()
       ..strokeWidth = 0.0
@@ -644,18 +664,15 @@ class _GraphPainter extends CustomPainter {
     bool first = true;
     Path p = Path();
     final scale = w/values.length;
-    final maxChange = (maxDisplay - minDisplay)*0.7;
-    double? lastValue;
     for(int i=0; i<values.length; ++i) {
       if(values[i] != null) {
         final value = values[i]!;
-        if(first || (value - (lastValue??value)).abs() > maxChange) {
+        if(first) {
           first = false;
           p.moveTo(i*scale, h-(hStep*(value-minDisplay)));
         } else {
           p.lineTo(i*scale, h-(hStep*(value-minDisplay)));
         }
-        lastValue = value;
       }
     }
     canvas.drawPath(p, paint);
@@ -713,9 +730,10 @@ abstract class GraphBox extends BoxWidget {
   final bool mirror;
   final List<GaugeRange> ranges;
   final bool blockRanges;
+  final double? wrap;
 
   GraphBox(super.config, this.title, this.backgroundData,
-    {required this.step, this.zeroBase = true, this.precision = 1, this.minLen = 2, this.vertical = false, this.mirror = false, this.ranges = const [], this.blockRanges = false, super.key}) {
+    {required this.step, this.zeroBase = true, this.precision = 1, this.minLen = 2, this.vertical = false, this.mirror = false, this.ranges = const [], this.blockRanges = false, this.wrap, super.key}) {
     _settings = _$GraphSettingsFromJson(config.settings);
   }
 

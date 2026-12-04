@@ -253,7 +253,7 @@ class TrueWindDirectionGraph extends GraphBox {
   @override
   String get id => sid;
 
-  TrueWindDirectionGraph(BoxWidgetConfig config, {super.key}) : super(config, 'TWD', TrueWindDirectionGraphBackground(), step: deg2Rad(90), zeroBase: false, precision: 0, minLen: 3);
+  TrueWindDirectionGraph(BoxWidgetConfig config, {super.key}) : super(config, 'TWD', TrueWindDirectionGraphBackground(), step: deg2Rad(90), zeroBase: false, precision: 0, minLen: 3, wrap: deg2Rad(360));
 
   @override
   double convert(double value) {
