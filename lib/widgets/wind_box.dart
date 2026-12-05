@@ -304,6 +304,7 @@ class ApparentWindAngleGraph extends GraphBox {
   String get id => sid;
 
   ApparentWindAngleGraph(BoxWidgetConfig config, {super.key}) : super(config, 'AWA', ApparentWindAngleGraphBackground(), step: deg2Rad(90), zeroBase: false, vertical: true, mirror: true, precision: 0, minLen: 3,
+    wrap: deg2Rad(360),
     blockRanges: true,
     ranges: [
       GaugeRange(deg2Rad(-60), deg2Rad(-20), Colors.red),
