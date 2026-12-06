@@ -4,6 +4,7 @@
              the Page Name.
            Trusted CA Certificates can now be added if your SignalK server
              uses TLS with a locally signed certificate.
+           The Application Log can now be filtered and shows log times.
   
            New Boxes:
              Charger Current, Voltage and Power Graph.

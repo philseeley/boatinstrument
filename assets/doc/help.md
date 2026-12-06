@@ -1,6 +1,6 @@
 # Application Pages
 
-The Boat Instrument shows a number of Pages and **Swiping Left/Right** moves between them. If **Quick Page Switch** is enabled, then **Swiping Up** presents the list of Pages for direct selection.
+The Boat Instrument shows a number of **Pages** and **Swiping Left/Right** moves between them. If **Quick Page Switch** is enabled, then **Swiping Up** presents the list of Pages for direct selection.
 
 **Swiping down** reveals additional options:
 
@@ -42,9 +42,9 @@ Whilst in **Edit Mode** dummy values are shown, usually the value "12.3". This a
 
 Occasionally Experimental Boxes cause issues that cannot be fixed and will be marked as **Deprecated** ![deprecated](assets/icons/__THEME__/block.png) and removed in future releases. A warning will be displayed over the Box when the app is started. If you are making use of a **Deprecated** Box then please raise an [Issue](https://github.com/philseeley/boatinstrument/issues) for discussion.
 
-# Android and iOS
+# Android
 
-If given the required permissions, the app will remain running when not in the foreground or when the screen is locked. A notification is displayed whilst the app is running.
+On Android, if given the required permissions, the app will remain running when not in the foreground or when the screen is locked. A notification is displayed whilst the app is running.
 
 # SignalK Zones/Alerts
 
@@ -85,9 +85,21 @@ The **Settings** page provides additional options:
 ![export](assets/icons/__THEME__/share.png) Shares/Exports the Settings
 ![import](assets/icons/__THEME__/file_open.png) Imports Settings from a file
 ![subscriptions](assets/icons/__THEME__/mediation.png) Show the current SignalK Subscriptions
-![error log](assets/icons/__THEME__/notes.png) Shows the message/error log
+![error log](assets/icons/__THEME__/notes.png) Shows the application log
 ![change log](assets/icons/__THEME__/change_history.png) From the Help page, shows the change log
-![export file](assets/icons/__THEME__/upload.png) From the Error Log page, Export a Config or Log file
+
+# Application Log
+
+From the **Settings Page**, the **Application Log** can be displayed by pressing the ![error log](assets/icons/__THEME__/notes.png) button.
+
+The log records entries in a circular buffer, discarding old entries when full. Initially only entries of **Information** and above are shown, but pressing the ![error log](assets/icons/__THEME__/bug_report.png) button will display all entries and ![error log](assets/icons/__THEME__/info.png) toggle back to Information or greater.
+
+You can also:
+
+![export file](assets/icons/__THEME__/upload.png) Export a Config or Log file
+![share](assets/icons/__THEME__/share.png) Share/Export the log
+![refresh](assets/icons/__THEME__/refresh.png) Refresh to display new entries
+![export](assets/icons/__THEME__/delete_sweep.png) Clear the log
 
 # Command Line Options
 

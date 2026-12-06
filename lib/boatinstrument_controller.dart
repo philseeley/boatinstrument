@@ -67,38 +67,41 @@ part 'help_page.dart';
 part 'awesome_font.dart';
 
 class CircularLogOutput extends LogOutput {
-  static final CircularBuffer<String> _buffer = CircularBuffer(100);
+  static final CircularBuffer<OutputEvent> _buffer = CircularBuffer(200);
 
-  static List<String> get logBuffer => _buffer.toList();
   static void clearLog() => _buffer.clear();
+  static List<String> getLines(Level level) {
+    List<String> strings = [];
+
+    for(final e in _buffer) {
+      if(e.level >= level) strings.addAll(['${e.origin.time.toLocal()}: ${e.lines[0]}', ...e.lines.sublist(1)]);
+    }
+    return strings;
+  }
 
   @override
-  void output(OutputEvent event) {
-    // We can't use _buffer.addAll() as this is often called in async calls and
-    // can result in a "Concurrent modification during iteration" exception.
-    for(String s in event.lines) {
-      _buffer.add(s);
-    }
-  }
+  void output(OutputEvent event) => _buffer.add(event);
 }
 
 class CircularLogger extends Logger {
 
   CircularLogger() : super(
-        filter: ProductionFilter(),
-        output: CircularLogOutput(),
-        printer: PrettyPrinter(colors: false,
-            errorMethodCount: 1,
-            methodCount: 0,
-            noBoxingByDefault: true,
-            levelEmojis: {
-              Level.trace: "[T]",
-              Level.debug: "[D]",
-              Level.info: "[I]",
-              Level.warning: "[W]",
-              Level.error: "[E]",
-              Level.fatal: "[F]"
-            }));
+    filter: ProductionFilter(),
+    output: CircularLogOutput(),
+    printer: PrettyPrinter(colors: false,
+      errorMethodCount: 1,
+      methodCount: 0,
+      noBoxingByDefault: true,
+      levelEmojis: {
+        Level.trace: "[T]",
+        Level.debug: "[D]",
+        Level.info: "[I]",
+        Level.warning: "[W]",
+        Level.error: "[E]",
+        Level.fatal: "[F]"
+      }
+    )
+  );
 }
 
 enum NotificationState implements EnumMenuEntry {
@@ -1489,7 +1492,7 @@ class BoatInstrumentController {
           // On startup we need to sync time to the first update. If this is old data, then
           // this will correct itself when current data is received.
           if(_timestamp == null) {
-            l.i('Initial time sync to "$dataTimestamp, update: "$u"');
+            l.d('Initial time sync to "$dataTimestamp, update: "$u"');
             _timeSync(dataTimestamp);
             timestamp = this.timestamp();
           }
@@ -1529,7 +1532,7 @@ class BoatInstrumentController {
                     bd.updates.add(Update(context, path,value));
                     bd.pathTimestamps[path] = timestamp;
                   } else {
-                   l.i('Discarding old data DateTime.timestamp(): "${DateTime.timestamp()}", _timestamp: "$_timestamp", _osTimestampReceived: "$_osTimestampReceived", bi.timestamp(): "$timestamp", diff: "$d", update: "$u"');
+                   l.d('Discarding old data DateTime.timestamp(): "${DateTime.timestamp()}", _timestamp: "$_timestamp", _osTimestampReceived: "$_osTimestampReceived", bi.timestamp(): "$timestamp", diff: "$d", update: "$u"');
                   }
                 }
               }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:boatinstrument/boatinstrument_controller.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:logger/logger.dart';
 import 'package:path/path.dart' as path;
 import 'package:share_plus/share_plus.dart';
 
@@ -25,10 +26,11 @@ class LogDisplay extends StatefulWidget {
 }
 
 class _LogDisplayState extends State<LogDisplay> {
+  Level _level = Level.info;
 
   @override
   Widget build(BuildContext context) {
-    List<String> entries = List<String>.from(CircularLogOutput.logBuffer);
+    final lines = CircularLogOutput.getLines(_level);
 
     return Scaffold(
       appBar: AppBar(
@@ -37,12 +39,18 @@ class _LogDisplayState extends State<LogDisplay> {
           if(!Platform.isLinux && !Platform.isWindows) IconButton(tooltip: 'Export Files', icon: const Icon(Icons.upload), onPressed: () {_upload(context);}),
           IconButton(tooltip: 'Share', icon: const Icon(Icons.share),
               onPressed: () {
-                _share(entries);
+                _share(lines);
               },
           ),
+          IconButton(tooltip: (_level == Level.info)?'Show all':'Show >info', icon: Icon((_level == Level.info) ? Icons.bug_report : Icons.info),
+              onPressed: () {
+                setState(() {
+                  _level = (_level == Level.info)?Level.all:Level.info;
+                });
+              }),
           IconButton(tooltip: 'Refresh', icon: const Icon(Icons.refresh),
               onPressed: () {
-                setState(() {});();
+                setState(() {});
               }),
           IconButton(tooltip: 'Clear', icon: const Icon(Icons.delete_sweep),
               onPressed: () {
@@ -53,9 +61,9 @@ class _LogDisplayState extends State<LogDisplay> {
         ],
       ),
       body: ListView.builder(
-        itemCount: entries.length,
+        itemCount: lines.length,
         itemBuilder: (BuildContext context, int index) {
-          return Text(entries[index]);
+          return Text(lines[index]);
         }
       )
     );
