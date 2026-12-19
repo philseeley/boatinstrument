@@ -136,28 +136,31 @@ class _NoForeignLandBNoxState extends HeadedBoxState<NoForeignLandBox> {
   void initState() {
     super.initState();
     widget.config.controller.configure(onUpdate: _onUpdate, paths: {'noforeignland.*'}, dataType: SignalKDataType.static);
-    actions = [
-      GestureDetector(
-        onTapDown: (_) => _setShowDelta(true),
-        onTapUp: (_) => _setShowDelta(false),
-        onTapCancel: () => _setShowDelta(false),
-        child: Icon(Icons.change_history),
-      )
-    ];
   }
 
   @override
   Widget build(BuildContext context) {
-    var now = widget.config.controller.timestamp();
-    var textBgColor = Theme.of(context).colorScheme.surface;
+    final now = widget.config.controller.timestamp();
+    final colorScheme = Theme.of(context).colorScheme;
+    final fgColor = colorScheme.onSurface;
+    final textBgColor = colorScheme.surface;
 
-    var oldest = _savePoint??_sentToApi??now;
+    final oldest = _savePoint??_sentToApi??now;
     String dateFmt = (oldest.month != now.month || oldest.day != now.day)?'MMM-dd ':'';
     DateFormat fmt = DateFormat('${dateFmt}HH:mm');
 
     header = 'NFL: ${_statusBoolean==0?'Ok':'Error'} ${_source??''}';
 
-    var text = 'Saved: ${_fmtDateTime(now, fmt, _savePoint)}\nSent:  ${_fmtDateTime(now, fmt, _sentToApi)}';
+    actions = [
+      GestureDetector(
+        onTapDown: (_) => _setShowDelta(true),
+        onTapUp: (_) => _setShowDelta(false),
+        onTapCancel: () => _setShowDelta(false),
+        child: Icon(Icons.change_history, color: fgColor),
+      )
+    ];
+
+    final text = 'Saved: ${_fmtDateTime(now, fmt, _savePoint)}\nSent:  ${_fmtDateTime(now, fmt, _sentToApi)}';
 
     body =  Stack(alignment: AlignmentGeometry.center, children: [
       Image(image: AssetImage('assets/noforeignland.png')),
