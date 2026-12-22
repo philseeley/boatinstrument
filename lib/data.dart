@@ -264,7 +264,7 @@ class _SignalkPathDropdownMenuState extends State<SignalkPathDropdownMenu> {
   }
 
   void getPaths() async {
-    Uri uri = widget._controller.httpApiUri;
+    Uri uri = widget._controller.httpApiUriV1;
 
     try {
 
@@ -347,7 +347,7 @@ class SignalkChart {
   final String name;
   final String description;
   final bool proxy;
-  final String tilemapUrl;
+  final String url;
   
   const SignalkChart({
     this.identifier = '',
@@ -356,7 +356,7 @@ class SignalkChart {
     // Local SignalK charts do not return the proxy flag, so if it's not set
     // we assume it's served by the SignalK server the same as proxied charts.
     this.proxy = true,
-    this.tilemapUrl = ''
+    this.url = ''
   });
 
   factory SignalkChart.fromJson(SettingsData json) => _$SignalkChartFromJson(json);
@@ -369,7 +369,7 @@ class SignalkChart {
   @override
   int get hashCode => identifier.hashCode;
   
-  bool get defined => tilemapUrl.isNotEmpty;
+  bool get defined => url.isNotEmpty;
 }
 
 class SignalkChartsDropdownMenu extends StatefulWidget {
@@ -393,7 +393,7 @@ class _SignalkChartsDropdownMenuState extends State<SignalkChartsDropdownMenu> {
   }
 
   void getCharts() async {
-    Uri uri = widget._controller.httpApiUri;
+    Uri uri = widget._controller.httpApiUriV2;
 
     try {
       List<String> ps = [...uri.pathSegments]
@@ -442,7 +442,7 @@ class _SignalkChartsDropdownMenuState extends State<SignalkChartsDropdownMenu> {
       dropdownMenuEntries: _values.map<DropdownMenuEntry<SignalkChart>>((SignalkChart v) {return DropdownMenuEntry<SignalkChart>(
           style: const ButtonStyle(backgroundColor: WidgetStatePropertyAll<Color>(Colors.grey)),
           value: v,
-          label: v.description);}).toList(),
+          label: v.name);}).toList(),
       onSelected: (value) {
         widget._onSelected(value??SignalkChart());
       },

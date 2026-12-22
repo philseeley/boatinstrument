@@ -116,12 +116,12 @@ class _Map extends StatelessWidget {
 
     String url = '';
     if(_showMap && _signalkChart.defined) {
-      if(_signalkChart.proxy && _controller.httpApiUri.host.isNotEmpty) {
+      if(_signalkChart.proxy && _controller.httpApiUriV1.host.isNotEmpty) {
         // We don't use the Uri.replace() method as this performs URL encoding,
         // e.g. replaces'{' with '%7B', which isn't the template format.
-        url = '${_controller.httpApiUri.origin}${_signalkChart.tilemapUrl}';
+        url = '${_controller.httpApiUriV1.origin}${_signalkChart.url}';
       } else {
-        url = _signalkChart.tilemapUrl;
+        url = _signalkChart.url;
       }
     }
 
@@ -293,7 +293,7 @@ class _AnchorState extends State<AnchorAlarmBox> {
     if(widget.config.editMode) return;
 
     try {
-      Uri uri = widget.config.controller.httpApiUri.replace(
+      Uri uri = widget.config.controller.httpApiUriV1.replace(
         path: '/plugins/anchoralarm/getTrack');
 
       http.Response response = await widget.config.controller.httpGet(
@@ -569,7 +569,7 @@ class _AnchorState extends State<AnchorAlarmBox> {
     if(widget.config.editMode) return;
 
     try {
-      Uri uri = widget.config.controller.httpApiUri.replace(
+      Uri uri = widget.config.controller.httpApiUriV1.replace(
           path: '/plugins/anchoralarm/$path');
 
       http.Response response = await widget.config.controller.httpPost(

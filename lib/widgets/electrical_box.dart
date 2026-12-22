@@ -738,7 +738,7 @@ mixin SwitchCommands {
     }
 
     try {
-      Uri uri = config.controller.httpApiUri.replace(
+      Uri uri = config.controller.httpApiUriV1.replace(
           path: 'signalk/v1/api/vessels/self/electrical/switches/$id/$type');
 
       http.Response response = await config.controller.httpPut(

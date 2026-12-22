@@ -177,7 +177,8 @@ class BoatInstrumentController {
   };
   int _brightness = _brightnessMax;
 
-  Uri _httpApiUri = Uri();
+  Uri _httpApiUriV1 = Uri();
+  Uri _httpApiUriV2 = Uri();
   Uri _wsUri = Uri();
   Uri _putPathUri = Uri();
   int _boxesOnPage = 0;
@@ -217,7 +218,8 @@ class BoatInstrumentController {
 
   String get selfURN => _selfURN??'';
   int get pageCount => _settings!.pages.length;
-  Uri get httpApiUri => _httpApiUri;
+  Uri get httpApiUriV1 => _httpApiUriV1;
+  Uri get httpApiUriV2 => _httpApiUriV2;
   Uri get wsUri => _wsUri;
   int get valueSmoothing => _settings!.valueSmoothing;
   int get realTimeDataTimeout => _signalk.realTimeDataTimeout;
@@ -1073,7 +1075,7 @@ class BoatInstrumentController {
   // Returns true if we're connecting to a WebSocket and false if it's a TCP Socket.
   Future<bool> _discoverServices() async {
     try {
-      _httpApiUri = _wsUri = Uri();
+      _httpApiUriV1 = _httpApiUriV2 = _wsUri = Uri();
 
       Uri url = Uri.parse(_signalk.signalkUrl);
       String host = url.host;
@@ -1120,15 +1122,17 @@ class BoatInstrumentController {
       dynamic data = json.decode(response.body);
       dynamic endPoints = data['endpoints']['v1'];
 
-      _httpApiUri = Uri.parse(endPoints['signalk-http']);
+      _httpApiUriV1 = Uri.parse(endPoints['signalk-http']);
       _wsUri = Uri.parse(endPoints['signalk-ws']);
 
-      if(_httpApiUri.scheme != 'https') {
-        _httpApiUri = await _convert2IP(_httpApiUri);
+      if(_httpApiUriV1.scheme != 'https') {
+        _httpApiUriV1 = await _convert2IP(_httpApiUriV1);
         _wsUri = await _convert2IP(_wsUri);
       }
 
-      _putPathUri = _httpApiUri.replace(
+      _httpApiUriV2 = _httpApiUriV1.replace(path: _httpApiUriV1.path.replaceFirst('/v1/', '/v2/'));
+
+      _putPathUri = _httpApiUriV1.replace(
         path: 'plugins/$signalkPlugin/putPath');
     } catch(e) {
       l.e('Error discovering services', error: e);
@@ -1603,7 +1607,7 @@ class BoatInstrumentController {
   void _getStaticData(Set<String> staticPaths) {
     const String context = 'vessels.self';
 
-    Uri uri = httpApiUri;
+    Uri uri = httpApiUriV1;
     if(uri.host.isEmpty) return; // We're not connected.
     try {
       List<String> basePathSegments = [...uri.pathSegments]
@@ -1623,7 +1627,7 @@ class BoatInstrumentController {
   }
 
   Uri _pathUri(String path, String context) {
-    Uri uri = httpApiUri;
+    Uri uri = httpApiUriV1;
 
     List<String> basePathSegments = [...uri.pathSegments]
       ..removeLast()

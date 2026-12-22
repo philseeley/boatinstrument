@@ -195,12 +195,12 @@ class _Map extends StatelessWidget {
     try {
       String url = '';
       if(_settings.signalkChart.defined && _showMap) {
-        if(_settings.signalkChart.proxy && _controller.httpApiUri.host.isNotEmpty) {
+        if(_settings.signalkChart.proxy && _controller.httpApiUriV1.host.isNotEmpty) {
           // We don't use the Uri.replace() method as this performs URL encoding,
           // e.g. replaces'{' with '%7B', which isn't the template format.
-          url = '${_controller.httpApiUri.origin}${_settings.signalkChart.tilemapUrl}';
+          url = '${_controller.httpApiUriV1.origin}${_settings.signalkChart.url}';
         } else {
-          url = _settings.signalkChart.tilemapUrl;
+          url = _settings.signalkChart.url;
         }
       }
 

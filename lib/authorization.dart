@@ -20,8 +20,8 @@ class SignalKAuthorization {
 
     try {
       // The path of the signalk-http endpoint has a 'api/' at the end that the access request does not want.
-      Uri uri = _controller.httpApiUri.replace(
-        path: '${_controller.httpApiUri.path.substring(0, _controller.httpApiUri.path.length-4)}access/requests');
+      Uri uri = _controller.httpApiUriV1.replace(
+        path: '${_controller.httpApiUriV1.path.substring(0, _controller.httpApiUriV1.path.length-4)}access/requests');
 
       http.Response response = await _controller.httpPost(
           uri,
@@ -48,7 +48,7 @@ class SignalKAuthorization {
 
   void _checkAuthRequestResponse() async {
     try {
-      Uri uri = _controller.httpApiUri.replace(path: _authRequestHREF!);
+      Uri uri = _controller.httpApiUriV1.replace(path: _authRequestHREF!);
 
       http.Response response = await _controller.httpGet(
         uri,

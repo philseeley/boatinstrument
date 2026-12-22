@@ -43,7 +43,7 @@ mixin _UnitConversion {
   BoatInstrumentController get controller;
 
   Uri _metaUri (_Alert alert) {
-    Uri uri = controller.httpApiUri;
+    Uri uri = controller.httpApiUriV1;
     List<String> ps = [...uri.pathSegments]
       ..removeLast()
       ..addAll(['vessels', 'self'])

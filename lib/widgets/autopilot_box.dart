@@ -78,8 +78,8 @@ abstract class AutopilotControlBoxState<T extends AutopilotControlBox> extends S
     }
 
     try {
-      Uri uri = widget.config.controller.httpApiUri.replace(
-          path: '${widget.config.controller.httpApiUri.path}vessels/self/$path');
+      Uri uri = widget.config.controller.httpApiUriV1.replace(
+          path: '${widget.config.controller.httpApiUriV1.path}vessels/self/$path');
 
       http.Response response = await widget.config.controller.httpPut(
           uri,
