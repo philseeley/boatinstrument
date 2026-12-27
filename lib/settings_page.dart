@@ -75,6 +75,7 @@ class _EditPagesState extends State<EditPagesPage> {
     }));
 
     widget._controller.save();
+    setState(() {});
   }
 
   void _editPage (_Page page) async {
